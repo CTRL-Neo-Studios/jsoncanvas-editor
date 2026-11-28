@@ -64,8 +64,8 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@nuxt/kit": "^4.7.0",
     "@comark/vue": "^0.9.1",
-    "@nuxt/kit": "^4.6.4",
     "@vueuse/core": "^15.0.0",
     "comark": "^0.9.1"
   },
@@ -74,10 +74,10 @@
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@nuxt/devtools": "^4.1.0",
+    "@nuxt/devtools": "^4.2.2",
     "@nuxt/eslint-config": "^1.17.0",
     "@nuxt/module-builder": "^1.0.4",
-    "@nuxt/schema": "^4.6.4",
+    "@nuxt/schema": "^4.7.0",
     "@nuxt/test-utils": "^4.4.0",
     "@nuxt/ui": "^4.12.0",
     "@types/node": "^26.6.6",
@@ -86,9 +86,11 @@
     "changelogen": "^0.6.2",
     "eslint": "^10.14.0",
     "happy-dom": "^21.0.4",
-    "nuxt": "^4.6.4",
+    "nitro": "^3.0.261103-rc",
+    "nuxt": "^4.7.0",
     "typescript": "6.0.3",
     "vitest": "^5.1.0",
+    "vue": "^3.5.46",
     "vue-tsc": "^3.3.14"
   },
   "trustedDependencies": [

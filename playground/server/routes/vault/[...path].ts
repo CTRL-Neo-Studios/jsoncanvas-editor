@@ -45,7 +45,7 @@ export default defineEventHandler(async (event) => {
 	if (!info?.isFile()) throw createError({ statusCode: 404 })
 	setResponseHeaders(event, {
 		'content-type': types[extname(file).slice(1).toLowerCase()] ?? 'application/octet-stream',
-		'content-length': info.size,
+		'content-length': String(info.size),
 	})
 	return event.method === 'HEAD' ? '' : readFile(file)
 })
