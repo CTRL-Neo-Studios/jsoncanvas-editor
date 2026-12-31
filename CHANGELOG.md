@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.1.3
+
+[compare changes](https://github.com/Type-32/jsoncanvas-editor-nuxt/compare/v0.1.2...v0.1.3)
+
+### 🏡 Chore
+
+- Nuxt 4.7 with Nitro v3 ([43e69e2](https://github.com/Type-32/jsoncanvas-editor-nuxt/commit/43e69e2))
+
+### ❤️ Contributors
+
+- Type-32 ([@Type-32](https://github.com/Type-32))
+
 ## v0.1.2
 
 [compare changes](https://github.com/Type-32/jsoncanvas-editor-nuxt/compare/v0.1.1...v0.1.2)
