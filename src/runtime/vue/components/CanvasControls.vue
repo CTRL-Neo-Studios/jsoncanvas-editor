@@ -56,14 +56,16 @@ const settingsItems = computed((): DropdownMenuItem[] => {
 				<UButton icon="i-lucide-minus" :aria-label="m.zoomOut" color="neutral" variant="ghost" size="sm" @click="emit('zoomOut')" />
 			</UTooltip>
 		</div>
-		<div v-if="!settings.readonly.value" class="jc-control-group">
-			<UTooltip :text="m.undo" :content="{ side: 'left' }">
-				<UButton icon="i-lucide-undo-2" :aria-label="m.undo" :disabled="!canUndo" color="neutral" variant="ghost" size="sm" @click="emit('undo')" />
-			</UTooltip>
-			<UTooltip :text="m.redo" :content="{ side: 'left' }">
-				<UButton icon="i-lucide-redo-2" :aria-label="m.redo" :disabled="!canRedo" color="neutral" variant="ghost" size="sm" @click="emit('redo')" />
-			</UTooltip>
-		</div>
+		<Transition name="jc-fade">
+			<div v-if="!settings.readonly.value" class="jc-control-group">
+				<UTooltip :text="m.undo" :content="{ side: 'left' }">
+					<UButton icon="i-lucide-undo-2" :aria-label="m.undo" :disabled="!canUndo" color="neutral" variant="ghost" size="sm" @click="emit('undo')" />
+				</UTooltip>
+				<UTooltip :text="m.redo" :content="{ side: 'left' }">
+					<UButton icon="i-lucide-redo-2" :aria-label="m.redo" :disabled="!canRedo" color="neutral" variant="ghost" size="sm" @click="emit('redo')" />
+				</UTooltip>
+			</div>
+		</Transition>
 		<div class="jc-control-group">
 			<UTooltip v-if="canExport" :text="m.exportAsImage" :content="{ side: 'left' }">
 				<UButton icon="i-lucide-image-down" :aria-label="m.exportAsImage" color="neutral" variant="ghost" size="sm" @click="emit('export')" />

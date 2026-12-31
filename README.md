@@ -283,6 +283,8 @@ The canvas follows Nuxt UI's colors (`--ui-bg`, `--ui-text`, `--ui-primary`, ...
 | `--jc-dot-color` | The background dots. |
 | `--jc-radius`, `--jc-shadow` | Cards' corners and shadow. |
 | `--jc-font` | The font (default: inherited). |
+| `--jc-enter`, `--jc-exit`, `--jc-ease` | How long cards, edges and the chrome take to come or glide to another place (220 ms), to go (180 ms), and their curve. `0ms` for no motion, which `prefers-reduced-motion` sets. |
+| `--jc-feedback` | How long hover and selection colors take (120 ms). |
 
 The stylesheet is plain CSS with `jc-` classes; it uses no Tailwind utilities.
 

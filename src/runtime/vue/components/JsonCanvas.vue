@@ -208,6 +208,7 @@ const marqueeStyle = computed(() => {
 })
 
 function onKeyDown(e: KeyboardEvent) {
+	editor.settle()
 	editor.viewport.onKeyDown(e)
 	interaction.onKeyDown(e)
 }
@@ -288,6 +289,7 @@ defineExpose({
 		:style="{ '--jc-zoom-multiplier': zoomMultiplier }"
 		tabindex="-1"
 		@wheel="editor.viewport.onWheel"
+		@pointerdown.capture="editor.settle"
 		@pointerdown="interaction.onPointerDown"
 		@dblclick="interaction.onDoubleClick"
 		@pointermove="interaction.onPointerMove"
@@ -325,16 +327,20 @@ defineExpose({
 			/>
 			<CanvasOverlay :handles-for="handlesFor" :connection="connection" :ghosts="ghosts" :guides="guides" :scale="scale" />
 		</div>
-		<div v-if="marqueeStyle" class="jc-marquee" :style="marqueeStyle" />
-		<div v-if="mounted && !scene.nodes.length" class="jc-empty">
-			<slot name="empty">
-				<p v-if="!readonly">
-					{{ messages.emptyDragFromBelow }}
-				</p>
-				<p>{{ messages.emptyPan }}</p>
-				<p>{{ format(messages.emptyZoom, { mod: IS_MAC ? '⌘' : 'Ctrl' }) }}</p>
-			</slot>
-		</div>
+		<Transition name="jc-hand">
+			<div v-if="marqueeStyle" class="jc-marquee" :style="marqueeStyle" />
+		</Transition>
+		<Transition name="jc-fade">
+			<div v-if="mounted && !scene.nodes.length" class="jc-empty">
+				<slot name="empty">
+					<p v-if="!readonly">
+						{{ messages.emptyDragFromBelow }}
+					</p>
+					<p>{{ messages.emptyPan }}</p>
+					<p>{{ format(messages.emptyZoom, { mod: IS_MAC ? '⌘' : 'Ctrl' }) }}</p>
+				</slot>
+			</div>
+		</Transition>
 		<template v-if="toolbar">
 			<slot name="toolbar" :actions="actions">
 				<CanvasToolbar :actions="actions" :size="size" />
@@ -359,10 +365,13 @@ defineExpose({
 				/>
 			</slot>
 		</template>
-		<template v-if="cardBar && !readonly">
-			<slot name="card-bar" :actions="actions" :templates="cardTemplates">
-				<CanvasCardBar :actions="actions" :templates="cardTemplates" :center="() => ({ x: view.x, y: view.y })" />
-			</slot>
+		<template v-if="cardBar">
+			<template v-if="slots['card-bar']">
+				<slot v-if="!readonly" name="card-bar" :actions="actions" :templates="cardTemplates" />
+			</template>
+			<Transition v-else name="jc-fade">
+				<CanvasCardBar v-if="!readonly" :actions="actions" :templates="cardTemplates" :center="() => ({ x: view.x, y: view.y })" />
+			</Transition>
 		</template>
 		<CanvasMenu :menu="menu" @close="interaction.closeMenu" />
 		<CanvasPrompt v-if="prompt" :prompt="prompt" @close="interaction.prompt.value = undefined" />

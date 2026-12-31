@@ -73,6 +73,8 @@ export function useViewport(el: Readonly<Ref<HTMLElement | null>>, o: ViewportOp
 	/** Screen offset from the view's centre that stays on the same world point while zooming. */
 	let anchor: Point | undefined
 	let instant = false
+	/** Going to a place, the view glides there also without a zoom. */
+	let going = false
 	let pauseUntil = 0
 	let frameId = 0
 	let lastFrame = 0
@@ -90,8 +92,8 @@ export function useViewport(el: Readonly<Ref<HTMLElement | null>>, o: ViewportOp
 		instant = false
 		target.zoom = clampZoom(target.zoom)
 		const dz = target.zoom - view.zoom
-		// Panning eases only alongside a zoom; on its own it lands at once.
-		if (Math.abs(dz) < EPSILON) m = 1
+		// Panning by hand eases only alongside a zoom; on its own it lands at once.
+		if (Math.abs(dz) < EPSILON && !going) m = 1
 		if (dz !== 0) {
 			Object.assign(view, zoomViewport(view, m === 1 ? target.zoom : view.zoom + dz * m, anchor))
 			if (anchor) Object.assign(target, { x: view.x, y: view.y })
@@ -100,6 +102,7 @@ export function useViewport(el: Readonly<Ref<HTMLElement | null>>, o: ViewportOp
 		view.y = Math.abs(target.y - view.y) < EPSILON ? target.y : view.y + (target.y - view.y) * m
 		const settled = view.zoom === target.zoom && view.x === target.x && view.y === target.y
 		if (!settled || now < pauseUntil) return request()
+		going = false
 		lastFrame = 0
 		anchor = undefined
 		moving.value = false
@@ -112,12 +115,14 @@ export function useViewport(el: Readonly<Ref<HTMLElement | null>>, o: ViewportOp
 		Object.assign(target, { ...v, zoom: clampZoom(v.zoom) })
 		anchor = undefined
 		instant = true
+		going = false
 		request()
 	}
 
 	/** Zooms by `dz` (log2 units), keeping the world point under `at` (screen px from the centre) in place. */
 	function zoomBy(dz: number, at?: Point) {
 		target.zoom = clampZoom(target.zoom + dz)
+		going = false
 		anchor = at
 		request()
 	}
@@ -128,6 +133,7 @@ export function useViewport(el: Readonly<Ref<HTMLElement | null>>, o: ViewportOp
 		view.y += dy
 		target.x += dx
 		target.y += dy
+		going = false
 		pauseUntil = performance.now() + MOVE_PAUSE
 		request()
 	}
@@ -138,6 +144,7 @@ export function useViewport(el: Readonly<Ref<HTMLElement | null>>, o: ViewportOp
 		Object.assign(target, fitViewport(box, size.width, size.height))
 		anchor = undefined
 		instant = jump
+		going = !jump
 		request()
 	}
 

@@ -5,6 +5,7 @@ import {
 	type BBox, type CanvasIssue, type EdgeGeometry, type JSONCanvas, type JSONCanvasEdge, type JSONCanvasNode, type JSONCanvasUnsupportedNode, type Point, type Viewport,
 } from '../../core'
 import { colorBinding, type ColorBinding } from '../utils/color'
+import { useCanvasMotion, type Shown } from './useCanvasMotion'
 import { useViewport, type ViewportController, type WheelBehavior } from './useViewport'
 
 /** Whether file and link cards show their name above them. */
@@ -64,8 +65,10 @@ export interface CanvasEditor {
 	/** Keys of the selected nodes and edges. */
 	selected: ShallowRef<ReadonlySet<string>>
 	select: (keys: Iterable<string>) => void
-	/** Shows `canvas` without recording it (a drag in progress). */
+	/** Shows `canvas` without recording it (a drag in progress); the committed one again when that's cancelled. */
 	preview: (canvas: JSONCanvas) => void
+	/** Ends cards' way to their places, before the pointer or a key does something with them. */
+	settle: () => void
 	/** Makes `canvas` (default: the preview) the document: reported to the parent and recorded for undo. */
 	commit: (canvas?: JSONCanvas) => void
 	/**
@@ -123,7 +126,8 @@ export function useCanvasEditor(el: Readonly<Ref<HTMLElement | null>>, o: Canvas
 		const raw = toRaw(value) // a parent's `ref()` hands over a proxy, which `structuredClone` can't copy
 		if (raw === committed) return // our own edit, handed back
 		const parsed = normalizeCanvas(raw)
-		committed = canvas.value = parsed.canvas
+		committed = parsed.canvas
+		show(committed)
 		issues.value = parsed.issues
 		selected.value = new Set()
 		clearTimeout(pendingPush)
@@ -146,8 +150,19 @@ export function useCanvasEditor(el: Readonly<Ref<HTMLElement | null>>, o: Canvas
 		syncHistory()
 	}
 
+	/** Draws another document, which the cards move to. */
+	function show(doc: JSONCanvas) {
+		// Not mounted yet: there's nothing to move.
+		const was = el.value && shown()
+		canvas.value = doc
+		if (!was) return
+		motion.drawn.value = undefined
+		motion.change(was, shown())
+	}
+
 	function apply(doc: JSONCanvas) {
-		committed = canvas.value = doc
+		committed = doc
+		show(doc)
 		// The editor's own documents are normalized already: no copy needed to find their issues.
 		issues.value = canvasIssues(doc)
 		o.onChange(doc)
@@ -185,7 +200,8 @@ export function useCanvasEditor(el: Readonly<Ref<HTMLElement | null>>, o: Canvas
 
 	const nodeCache = new WeakMap<object, SceneNode>()
 	const edgeCache = new WeakMap<object, SceneEdge>()
-	const scene = computed(() => buildScene(canvas.value, nodeCache, edgeCache))
+	const motion = useCanvasMotion(el)
+	const scene = computed(() => buildScene(canvas.value, nodeCache, edgeCache, motion.drawn.value))
 
 	const viewport = useViewport(el, {
 		wheelBehavior: o.wheelBehavior,
@@ -236,6 +252,11 @@ export function useCanvasEditor(el: Readonly<Ref<HTMLElement | null>>, o: Canvas
 		e => intersectsBBox(moving.value?.edges.has(e.key) ? shift(e.bounds, moveDelta.value) : e.bounds, visibleBox.value),
 	)
 
+	function shown(): Shown {
+		const m = moving.value, d = moveDelta.value
+		return { scene: scene.value, nodes: visibleNodes.value, edges: visibleEdges.value, at: n => (m?.nodes.has(n.key) ? shift(n.box, d) : n.box) }
+	}
+
 	function zoomToFit(jump = false) {
 		const box = unionBBox(scene.value.nodes.map(n => n.box))
 		if (box) viewport.zoomToBBox(box, jump)
@@ -258,13 +279,16 @@ export function useCanvasEditor(el: Readonly<Ref<HTMLElement | null>>, o: Canvas
 			selected.value = new Set(keys)
 		},
 		preview: (doc) => {
-			canvas.value = doc
+			if (doc === committed) show(doc)
+			else canvas.value = doc
 		},
+		settle: motion.settle,
 		commit, amend, aspects, undo, redo, zoomToFit, zoomToSelection,
 	}
 }
 
-function buildScene(canvas: JSONCanvas, nodeCache: WeakMap<object, SceneNode>, edgeCache: WeakMap<object, SceneEdge>): Scene {
+/** `drawn`: cards on their way, drawn elsewhere than the document has them. */
+function buildScene(canvas: JSONCanvas, nodeCache: WeakMap<object, SceneNode>, edgeCache: WeakMap<object, SceneEdge>, drawn?: ReadonlyMap<string, BBox>): Scene {
 	const nodes: SceneNode[] = []
 	const byKey = new Map<string, SceneNode>()
 	const boxes = new Map<string, BBox>()
@@ -286,6 +310,8 @@ function buildScene(canvas: JSONCanvas, nodeCache: WeakMap<object, SceneNode>, e
 			}
 			nodeCache.set(node, item)
 		}
+		const box = drawn?.get(key)
+		if (box) item = { ...item, box }
 		nodes.push(item)
 		byKey.set(key, item)
 		if (id && !boxes.has(id)) boxes.set(id, item.box)

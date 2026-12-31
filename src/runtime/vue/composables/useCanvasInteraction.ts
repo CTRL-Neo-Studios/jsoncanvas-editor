@@ -316,17 +316,20 @@ export function useCanvasInteraction(el: Readonly<Ref<HTMLElement | null>>, edit
 				editor.moving.value = cloning ? undefined : carried
 				editor.moveDelta.value = d
 			},
+			// The offset goes last: until then it says where the cards are drawn.
 			end() {
+				if (!d.x && !d.y) editor.preview(before)
+				else if (!cloning) editor.commit(placed(start, indices, boxes.map(b => translate(b, d))))
+				else {
+					const { canvas, clones } = cloneNodes(start, indices.map(i => start.nodes[i]!), d)
+					editor.commit(canvas)
+					editor.select(clones.map(n => n.id as string))
+				}
 				stop()
-				if (!d.x && !d.y) return editor.preview(before)
-				if (!cloning) return editor.commit(placed(start, indices, boxes.map(b => translate(b, d))))
-				const { canvas, clones } = cloneNodes(start, indices.map(i => start.nodes[i]!), d)
-				editor.commit(canvas)
-				editor.select(clones.map(n => n.id as string))
 			},
 			cancel: () => {
-				stop()
 				editor.preview(before)
+				stop()
 			},
 		}
 	}

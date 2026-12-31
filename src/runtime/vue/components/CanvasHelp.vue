@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, ref } from 'vue'
 import UModal from '@nuxt/ui/components/Modal.vue'
 import { CANVAS_CONTENT } from '../composables/useCanvasContent'
 import type { WheelBehavior } from '../composables/useViewport'
@@ -9,6 +9,8 @@ import { IS_MAC } from '../utils/platform'
 const props = defineProps<{ wheelBehavior: WheelBehavior }>()
 const emit = defineEmits<{ close: [] }>()
 const content = inject(CANVAS_CONTENT)!
+/** Closed first, gone once it has left the screen. */
+const open = ref(true)
 
 const KEYS: Record<string, string> = IS_MAC
 	? { Mod: '⌘', Shift: '⇧', Alt: '⌥', Ctrl: '⌃', Space: 'Space', Backspace: '⌫', Delete: '⌦' }
@@ -43,7 +45,7 @@ const rows = computed(() => {
 </script>
 
 <template>
-	<UModal :open="true" :title="content.messages().help" @update:open="open => open || emit('close')">
+	<UModal v-model:open="open" :title="content.messages().help" @after:leave="emit('close')">
 		<template #body>
 			<dl class="jc-help">
 				<div v-for="row in rows" :key="row.label" class="jc-help-row">

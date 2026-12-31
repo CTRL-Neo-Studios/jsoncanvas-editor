@@ -123,6 +123,7 @@ const ownEdges = computed(() => batches.value?.single ?? props.edges)
 			<g
 				v-for="(a, i) in e.shape.arrows"
 				:key="i"
+				:data-arrow="e.key"
 				:class="[e.color.class, { 'jc-moved': moving?.edges.has(e.key) }]"
 				:style="e.color.style"
 				:transform="`translate(${a.point.x} ${a.point.y}) rotate(${a.rotation})`"

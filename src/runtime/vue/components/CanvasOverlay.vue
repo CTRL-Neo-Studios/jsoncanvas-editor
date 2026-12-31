@@ -24,12 +24,14 @@ const isSide = (h: string) => (SIDES as readonly string[]).includes(h)
 			<div v-if="isSide(h)" class="jc-connect" :data-connect="h" />
 		</div>
 	</div>
-	<svg v-if="connection" class="jc-edges jc-dragged-edge" :class="connection.color.class" :style="connection.color.style">
-		<path class="jc-edge-line" :d="connection.shape.path" />
-		<g v-for="(a, i) in connection.shape.arrows" :key="i" :transform="`translate(${a.point.x} ${a.point.y}) rotate(${a.rotation})`">
-			<polygon class="jc-edge-arrow" :points="ARROW_POINTS" />
-		</g>
-	</svg>
+	<Transition name="jc-hand">
+		<svg v-if="connection" class="jc-edges jc-dragged-edge" :class="connection.color.class" :style="connection.color.style">
+			<path class="jc-edge-line" :d="connection.shape.path" />
+			<g v-for="(a, i) in connection.shape.arrows" :key="i" :transform="`translate(${a.point.x} ${a.point.y}) rotate(${a.rotation})`">
+				<polygon class="jc-edge-arrow" :points="ARROW_POINTS" />
+			</g>
+		</svg>
+	</Transition>
 	<div v-for="(g, i) in ghosts" :key="i" class="jc-ghost" :style="boxStyle(g)" />
 	<svg v-if="guides.length" class="jc-guides">
 		<g v-for="(g, i) in guides" :key="i">

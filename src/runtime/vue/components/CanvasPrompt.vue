@@ -10,6 +10,8 @@ import type { CanvasPrompt } from '../composables/useCanvasInteraction'
 const props = defineProps<{ prompt: CanvasPrompt }>()
 const emit = defineEmits<{ close: [] }>()
 const { cancel, save } = inject(CANVAS_CONTENT)!.messages()
+/** Closed first, gone once it has left the screen. */
+const open = ref(true)
 
 const value = ref(props.prompt.value)
 const touched = ref(false)
@@ -17,14 +19,14 @@ const error = computed(() => (touched.value ? props.prompt.validate(value.value)
 
 function submit() {
 	touched.value = true
-	if (error.value) return
+	if (error.value || !open.value) return
 	props.prompt.submit(value.value)
-	emit('close')
+	open.value = false
 }
 </script>
 
 <template>
-	<UModal :open="true" :title="prompt.title" @update:open="open => open || emit('close')">
+	<UModal v-model:open="open" :title="prompt.title" @after:leave="emit('close')">
 		<template #body>
 			<form @submit.prevent="submit">
 				<UInput v-model="value" autofocus class="jc-prompt-input" :color="error ? 'error' : undefined" @update:model-value="touched = false" />
@@ -34,7 +36,7 @@ function submit() {
 			</form>
 		</template>
 		<template #footer>
-			<UButton :label="cancel" color="neutral" variant="ghost" @click="emit('close')" />
+			<UButton :label="cancel" color="neutral" variant="ghost" @click="open = false" />
 			<UButton :label="save" @click="submit" />
 		</template>
 	</UModal>

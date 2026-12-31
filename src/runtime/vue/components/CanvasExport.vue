@@ -24,6 +24,8 @@ const watermark = ref(true)
 const privacy = ref(false)
 const saving = ref(false)
 const failed = ref(false)
+/** Closed first, gone once it has left the screen. */
+const open = ref(true)
 const ratio = globalThis.devicePixelRatio || 1
 const full = computed(() => frame.value === 'full')
 const frames = computed(() => [{ label: m.value.fullCanvas, value: 'full' }, { label: m.value.viewportOnly, value: 'viewport' }])
@@ -42,7 +44,7 @@ async function save() {
 			? { scale: 2 ** zoom.value * ratio, watermark: watermark.value, privacy: privacy.value }
 			: { frame: 'viewport', watermark: false, privacy: privacy.value })
 		await content.host()?.saveImage?.(png)
-		emit('close')
+		open.value = false
 	}
 	catch {
 		// The host's own failure is reported through the canvas's `error` event; either way the dialog stays.
@@ -55,7 +57,7 @@ async function save() {
 </script>
 
 <template>
-	<UModal :open="true" :title="m.exportAsImage" :description="m.exportDescription" @update:open="open => open || emit('close')">
+	<UModal v-model:open="open" :title="m.exportAsImage" :description="m.exportDescription" @after:leave="emit('close')">
 		<template #body>
 			<div class="jc-export-form">
 				<UFormField :label="m.exportFrame" :description="m.exportFrameDescription">
