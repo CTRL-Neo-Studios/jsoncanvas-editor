@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.1.4
+
+[compare changes](https://github.com/Type-32/jsoncanvas-editor-nuxt/compare/v0.1.3...v0.1.4)
+
+### 🚀 Enhancements
+
+- **runtime/vue:** Added motion transitions across canvas and UI ([f33d05f](https://github.com/Type-32/jsoncanvas-editor-nuxt/commit/f33d05f))
+
+### ❤️ Contributors
+
+- Type-32 ([@Type-32](https://github.com/Type-32))
+
 ## v0.1.3
 
 [compare changes](https://github.com/Type-32/jsoncanvas-editor-nuxt/compare/v0.1.2...v0.1.3)
